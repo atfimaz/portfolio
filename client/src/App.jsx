@@ -1,25 +1,14 @@
-import { useEffect, useState } from "react";
-import axios from "axios";
+import { ThemeProvider } from "./context/ThemeContext";
+import { SiteContentProvider } from "./context/SiteContentContext";
+import AppRoutes from "./routes/AppRoutes";
 
 function App() {
-  const [message, setMessage] = useState("");
-
-  useEffect(() => {
-    axios
-      .get("http://localhost:5000")
-      .then((res) => {
-        setMessage(res.data.message);
-      })
-      .catch((err) => {
-        console.error(err);
-      });
-  }, []);
-
   return (
-    <div>
-      <h1>Portfolio CMS</h1>
-      <p>{message}</p>
-    </div>
+    <ThemeProvider>
+      <SiteContentProvider>
+        <AppRoutes />
+      </SiteContentProvider>
+    </ThemeProvider>
   );
 }
 

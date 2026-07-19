@@ -15,3 +15,15 @@ model Project {
   liveUrl     String?
   createdAt   DateTime @default(now())
 }
+
+model User {
+  id        Int      @id @default(autoincrement())
+  authId    String   @unique
+  email     String   @unique
+  role      Role     @default(ADMIN)
+  createdAt DateTime @default(now())
+}
+
+enum Role {
+  ADMIN
+}

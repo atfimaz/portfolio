@@ -1,31 +1,34 @@
 {
-  "name": "client",
+  "name": "portfolio-cms-client",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "lint": "oxlint",
     "preview": "vite preview"
   },
   "dependencies": {
-    "@hookform/resolvers": "^5.4.0",
-    "@tailwindcss/vite": "^4.3.3",
-    "@tanstack/react-query": "^5.101.2",
-    "axios": "^1.18.1",
+    "@hookform/resolvers": "^4.0.0",
+    "@supabase/supabase-js": "^2.46.5",
+    "@tanstack/react-query": "^5.59.1",
+    "axios": "^1.7.0",
+    "framer-motion": "^11.11.6",
+    "lucide-react": "^0.468.0",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
-    "react-hook-form": "^7.82.0",
-    "react-router-dom": "^7.18.1",
-    "tailwindcss": "^4.3.3",
-    "zod": "^4.4.3"
+    "react-hook-form": "^7.22.2",
+    "react-hot-toast": "^2.1.0",
+    "react-router-dom": "^7.0.0",
+    "zod": "^3.22.0"
   },
   "devDependencies": {
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.3",
-    "oxlint": "^1.71.0",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.16",
     "vite": "^8.1.1"
   }
 }
