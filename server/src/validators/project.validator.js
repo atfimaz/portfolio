@@ -12,7 +12,27 @@ const createProjectSchema = z.object({
     .trim()
     .min(10, "Description must be at least 10 characters"),
 
+  details: z.string().trim().max(10000, "Details are too long").optional(),
+
+  technologies: z
+    .array(
+      z
+        .string()
+        .trim()
+        .min(1, "Technology cannot be empty")
+        .max(40, "Technology name is too long"),
+    )
+    .max(20, "You can add up to 20 technologies")
+    .optional()
+    .default([]),
+
   imageUrl: z.string().url("Invalid image URL").optional().or(z.literal("")),
+
+  images: z
+    .array(z.string().url("Invalid image URL"))
+    .max(10, "You can add up to 10 images")
+    .optional()
+    .default([]),
 
   githubUrl: z.string().url("Invalid GitHub URL").optional().or(z.literal("")),
 

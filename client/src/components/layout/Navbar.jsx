@@ -40,7 +40,7 @@ export default function Navbar() {
         </nav>
         <div className="flex items-center gap-3">
           <Button variant="ghost" className="hidden sm:inline-flex" asChild>
-            <Link to="/admin">Admin</Link>
+            <Link to="/admin">Login</Link>
           </Button>
           <button
             type="button"

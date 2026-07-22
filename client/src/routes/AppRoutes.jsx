@@ -7,6 +7,9 @@ import AdminLayout from "../pages/admin/AdminLayout";
 const HomePage = lazy(() => import("../pages/public/HomePage"));
 const AboutPage = lazy(() => import("../pages/public/AboutPage"));
 const ProjectsPage = lazy(() => import("../pages/public/ProjectsPage"));
+const ProjectDetailPage = lazy(
+  () => import("../pages/public/ProjectDetailPage"),
+);
 const BlogPage = lazy(() => import("../pages/public/BlogPage"));
 const ContactPage = lazy(() => import("../pages/public/ContactPage"));
 const NotFoundPage = lazy(() => import("../pages/public/NotFoundPage"));
@@ -36,7 +39,9 @@ function PublicLayout() {
           <Route path="/" element={<HomePage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/projects" element={<ProjectsPage />} />
+          <Route path="/projects/:id" element={<ProjectDetailPage />} />
           <Route path="/blog" element={<BlogPage />} />
+
           <Route path="/contact" element={<ContactPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>

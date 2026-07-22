@@ -4,55 +4,11 @@ const ApiError = require("../utils/apiError");
 const prisma = require("../config/prisma");
 const supabase = require("../config/supabase");
 
-const LOCAL_ADMIN_EMAIL =
-  process.env.ADMIN_EMAIL ||
-  process.env.SEED_ADMIN_EMAIL ||
-  "atfimaz@gmail.com";
-const LOCAL_ADMIN_PASSWORD =
-  process.env.ADMIN_PASSWORD || process.env.SEED_ADMIN_PASSWORD || "Aatif#4733";
-
-const createLocalToken = (user) => {
-  return `local-admin:${Buffer.from(`${user.id}:${user.email}:${user.role}`).toString("base64")}`;
-};
-
 const login = asyncHandler(async (req, res) => {
   const { email, password } = req.body;
 
   if (!email || !password) {
     throw new ApiError(400, "Email and password are required.");
-  }
-
-  if (email === LOCAL_ADMIN_EMAIL && password === LOCAL_ADMIN_PASSWORD) {
-    const dbUser = await prisma.user.upsert({
-      where: { email: LOCAL_ADMIN_EMAIL },
-      update: {
-        role: "ADMIN",
-        authId: "local-admin",
-      },
-      create: {
-        authId: "local-admin",
-        email: LOCAL_ADMIN_EMAIL,
-        role: "ADMIN",
-      },
-    });
-
-    const token = createLocalToken({
-      id: dbUser.id,
-      email: dbUser.email,
-      role: dbUser.role,
-    });
-
-    return res.status(200).json(
-      new ApiResponse(200, "Signed in successfully.", {
-        user: {
-          id: dbUser.id,
-          authId: dbUser.authId,
-          email: dbUser.email,
-          role: dbUser.role,
-        },
-        token,
-      }),
-    );
   }
 
   const { data, error } = await supabase.auth.signInWithPassword({
@@ -61,6 +17,13 @@ const login = asyncHandler(async (req, res) => {
   });
 
   if (error || !data?.session || !data?.user) {
+    if (error?.code === "email_not_confirmed") {
+      throw new ApiError(
+        401,
+        "Please confirm your email before signing in, or re-run npm run seed:admin with SUPABASE_SERVICE_ROLE_KEY set.",
+      );
+    }
+
     throw new ApiError(401, "Invalid email or password.");
   }
 
@@ -86,10 +49,20 @@ const login = asyncHandler(async (req, res) => {
 });
 
 const getCurrentUser = asyncHandler(async (req, res) => {
+  const dbUser = await prisma.user.findUnique({
+    where: { authId: req.user.id },
+  });
+
+  if (!dbUser) {
+    throw new ApiError(401, "User not found.");
+  }
+
   res.status(200).json(
     new ApiResponse(200, "User fetched successfully.", {
-      id: req.user.id,
-      email: req.user.email,
+      id: dbUser.id,
+      authId: dbUser.authId,
+      email: dbUser.email,
+      role: dbUser.role,
     }),
   );
 });

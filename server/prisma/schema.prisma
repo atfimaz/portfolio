@@ -7,13 +7,16 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 model Project {
-  id          Int      @id @default(autoincrement())
-  title       String
-  description String
-  imageUrl    String?
-  githubUrl   String?
-  liveUrl     String?
-  createdAt   DateTime @default(now())
+  id           Int      @id @default(autoincrement())
+  title        String
+  description  String
+  details      String?
+  technologies String[] @default([])
+  imageUrl     String?
+  images       String[] @default([])
+  githubUrl    String?
+  liveUrl      String?
+  createdAt    DateTime @default(now())
 }
 
 model User {

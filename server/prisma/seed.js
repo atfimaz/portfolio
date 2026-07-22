@@ -5,69 +5,108 @@ const { PrismaClient } = require("@prisma/client");
 const { createClient } = require("@supabase/supabase-js");
 
 const prisma = new PrismaClient();
-const supabase = createClient(
-  process.env.SUPABASE_URL,
-  process.env.SUPABASE_ANON_KEY,
-);
+
+async function ensureConfirmedAuthUser(email, password) {
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+  if (!process.env.SUPABASE_URL) {
+    throw new Error("SUPABASE_URL is not configured.");
+  }
+
+  if (!serviceRoleKey) {
+    throw new Error(
+      "SUPABASE_SERVICE_ROLE_KEY is required to seed a confirmed admin. Add it from Supabase → Project Settings → API.",
+    );
+  }
+
+  const supabaseAdmin = createClient(process.env.SUPABASE_URL, serviceRoleKey, {
+    auth: {
+      autoRefreshToken: false,
+      persistSession: false,
+    },
+  });
+
+  const { data: created, error: createError } =
+    await supabaseAdmin.auth.admin.createUser({
+      email,
+      password,
+      email_confirm: true,
+    });
+
+  if (created?.user?.id) {
+    return created.user.id;
+  }
+
+  const alreadyExists =
+    createError?.message?.toLowerCase().includes("already") ||
+    createError?.status === 422;
+
+  if (!alreadyExists) {
+    throw new Error(createError?.message || "Unable to create Supabase user.");
+  }
+
+  const { data: listed, error: listError } =
+    await supabaseAdmin.auth.admin.listUsers({ perPage: 200 });
+
+  if (listError) {
+    throw new Error(listError.message);
+  }
+
+  const existing = listed.users.find(
+    (user) => user.email?.toLowerCase() === email.toLowerCase(),
+  );
+
+  if (!existing) {
+    throw new Error(
+      "Supabase user already exists but could not be found while seeding.",
+    );
+  }
+
+  const { data: updated, error: updateError } =
+    await supabaseAdmin.auth.admin.updateUserById(existing.id, {
+      password,
+      email_confirm: true,
+    });
+
+  if (updateError || !updated?.user?.id) {
+    throw new Error(
+      updateError?.message || "Unable to confirm existing Supabase admin user.",
+    );
+  }
+
+  return updated.user.id;
+}
 
 async function seedAdmin() {
-  const email = process.env.SEED_ADMIN_EMAIL || "atfimaz@gmail.com";
-  const password = process.env.SEED_ADMIN_PASSWORD || "Aatif#4733";
+  const email = process.env.SEED_ADMIN_EMAIL;
+  const password = process.env.SEED_ADMIN_PASSWORD;
 
-  if (!process.env.SUPABASE_URL || !process.env.SUPABASE_ANON_KEY) {
-    throw new Error("Supabase environment variables are not configured.");
+  if (!email || !password) {
+    throw new Error(
+      "Set SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD in server/.env before seeding.",
+    );
   }
 
-  let authId = null;
-
-  const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
-    email,
-    password,
-  });
-
-  if (signUpData?.user?.id) {
-    authId = signUpData.user.id;
-  } else if (signUpError?.message?.includes("already registered")) {
-    const { data: signInData, error: signInError } =
-      await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
-
-    if (signInError || !signInData?.user?.id) {
-      throw new Error(
-        "Unable to sign in to Supabase with the provided seed credentials.",
-      );
-    }
-
-    authId = signInData.user.id;
-  } else if (signUpError) {
-    throw new Error(signUpError.message);
+  if (password.length < 8) {
+    throw new Error("SEED_ADMIN_PASSWORD must be at least 8 characters.");
   }
 
-  const existingUser = await prisma.user.findUnique({
+  const authId = await ensureConfirmedAuthUser(email, password);
+
+  await prisma.user.upsert({
     where: { email },
+    update: {
+      authId,
+      role: "ADMIN",
+    },
+    create: {
+      authId,
+      email,
+      role: "ADMIN",
+    },
   });
 
-  if (existingUser) {
-    await prisma.user.update({
-      where: { email },
-      data: {
-        authId,
-        role: "ADMIN",
-      },
-    });
-  } else {
-    await prisma.user.create({
-      data: {
-        authId,
-        email,
-        role: "ADMIN",
-      },
-    });
-  }
-
-  console.log(`Seeded admin user ${email}`);
+  console.log(`Seeded confirmed admin user ${email}`);
 }
 
 seedAdmin()

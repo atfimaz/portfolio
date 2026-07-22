@@ -42,6 +42,7 @@ export default function ProfilePage() {
     try {
       const result = await uploadImage(file);
       setForm((current) => ({ ...current, avatarUrl: result.url }));
+      updateContent({ avatarUrl: result.url });
       toast.success("Avatar uploaded");
     } catch (error) {
       toast.error(error?.response?.data?.message || "Unable to upload avatar");
