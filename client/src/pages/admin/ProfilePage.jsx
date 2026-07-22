@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
 import { FileText } from "lucide-react";
 import Card from "../../components/ui/Card";
@@ -7,9 +7,8 @@ import { useSiteContent } from "../../context/SiteContentContext";
 import { uploadImage } from "../../services/uploadService";
 import { downloadResume } from "../../utils/resume";
 
-export default function ProfilePage() {
-  const { content, updateContent } = useSiteContent();
-  const [form, setForm] = useState({
+function buildForm(content) {
+  return {
     name: content.name,
     brand: content.brand,
     title: content.title,
@@ -25,9 +24,21 @@ export default function ProfilePage() {
     highlights: (content.highlights || []).join("\n"),
     github: content.socials?.github || "",
     linkedin: content.socials?.linkedin || "",
-  });
+  };
+}
+
+export default function ProfilePage() {
+  const { content, updateContent, saving, loading } = useSiteContent();
+  const [form, setForm] = useState(() => buildForm(content));
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [uploadingResume, setUploadingResume] = useState(false);
+
+  useEffect(() => {
+    if (loading) return;
+    setForm(buildForm(content));
+    // Sync the form once after content finishes loading from the API.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading]);
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -42,7 +53,7 @@ export default function ProfilePage() {
     try {
       const result = await uploadImage(file);
       setForm((current) => ({ ...current, avatarUrl: result.url }));
-      updateContent({ avatarUrl: result.url });
+      await updateContent({ avatarUrl: result.url });
       toast.success("Avatar uploaded");
     } catch (error) {
       toast.error(error?.response?.data?.message || "Unable to upload avatar");
@@ -67,7 +78,7 @@ export default function ProfilePage() {
       const result = await uploadImage(file);
       const resumeUrl = result.downloadUrl || result.url;
       setForm((current) => ({ ...current, resumeUrl }));
-      updateContent({ resumeUrl });
+      await updateContent({ resumeUrl });
       toast.success("Resume uploaded — homepage download is ready");
     } catch (error) {
       toast.error(error?.response?.data?.message || "Unable to upload resume");
@@ -77,36 +88,39 @@ export default function ProfilePage() {
     }
   };
 
-  const handleSave = (event) => {
+  const handleSave = async (event) => {
     event.preventDefault();
 
-    updateContent({
-      name: form.name.trim(),
-      brand: form.brand.trim(),
-      title: form.title.trim(),
-      tagline: form.tagline.trim(),
-      bio: form.bio.trim(),
-      location: form.location.trim(),
-      email: form.email.trim(),
-      phone: form.phone.trim(),
-      resumeUrl: form.resumeUrl.trim(),
-      avatarUrl: form.avatarUrl.trim(),
-      yearsBuilding: form.yearsBuilding.trim(),
-      focusAreas: form.focusAreas.trim(),
-      highlights: form.highlights
-        .split("\n")
-        .map((line) => line.trim())
-        .filter(Boolean),
-      socials: {
-        github: form.github.trim(),
-        linkedin: form.linkedin.trim(),
-      },
-    });
-
-    toast.success("Profile saved");
+    try {
+      await updateContent({
+        name: form.name.trim(),
+        brand: form.brand.trim(),
+        title: form.title.trim(),
+        tagline: form.tagline.trim(),
+        bio: form.bio.trim(),
+        location: form.location.trim(),
+        email: form.email.trim(),
+        phone: form.phone.trim(),
+        resumeUrl: form.resumeUrl.trim(),
+        avatarUrl: form.avatarUrl.trim(),
+        yearsBuilding: form.yearsBuilding.trim(),
+        focusAreas: form.focusAreas.trim(),
+        highlights: form.highlights
+          .split("\n")
+          .map((line) => line.trim())
+          .filter(Boolean),
+        socials: {
+          github: form.github.trim(),
+          linkedin: form.linkedin.trim(),
+        },
+      });
+      toast.success("Profile saved");
+    } catch (error) {
+      toast.error(error?.response?.data?.message || "Unable to save profile");
+    }
   };
 
-  const busy = uploadingAvatar || uploadingResume;
+  const busy = uploadingAvatar || uploadingResume || saving;
 
   return (
     <div className="space-y-6">

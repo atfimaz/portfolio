@@ -9,7 +9,7 @@ export default function SkillsPage() {
   const [category, setCategory] = useState("");
   const [skill, setSkill] = useState("");
 
-  const handleAdd = (event) => {
+  const handleAdd = async (event) => {
     event.preventDefault();
     const nextCategory = category.trim();
     const nextSkill = skill.trim();
@@ -40,12 +40,16 @@ export default function SkillsPage() {
       ];
     }
 
-    setSkills(next);
-    setSkill("");
-    toast.success("Skill added");
+    try {
+      await setSkills(next);
+      setSkill("");
+      toast.success("Skill added");
+    } catch (error) {
+      toast.error(error?.response?.data?.message || "Unable to save skill");
+    }
   };
 
-  const handleRemove = (categoryName, skillName) => {
+  const handleRemove = async (categoryName, skillName) => {
     const next = content.skillsByCategory
       .map((group) =>
         group.category === categoryName
@@ -57,8 +61,12 @@ export default function SkillsPage() {
       )
       .filter((group) => group.items.length > 0);
 
-    setSkills(next);
-    toast.success("Skill removed");
+    try {
+      await setSkills(next);
+      toast.success("Skill removed");
+    } catch (error) {
+      toast.error(error?.response?.data?.message || "Unable to remove skill");
+    }
   };
 
   return (

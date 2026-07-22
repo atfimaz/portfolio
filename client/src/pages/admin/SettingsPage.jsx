@@ -20,11 +20,11 @@ export default function SettingsPage() {
         <Card>
           <h2 className="text-xl font-semibold text-ink">Active features</h2>
           <ul className="mt-4 space-y-3 text-sm text-muted">
-            <li>Auth via Supabase + local admin fallback</li>
+            <li>Auth via Supabase</li>
             <li>Projects CRUD via Express + Prisma</li>
             <li>Image uploads via Cloudinary (`/api/upload`)</li>
             <li>Contact form submissions via `/api/contact`</li>
-            <li>Profile, skills, and blogs saved in browser storage</li>
+            <li>Profile, skills, and blogs saved in the database</li>
           </ul>
         </Card>
         <Card>
@@ -47,9 +47,16 @@ export default function SettingsPage() {
               type="button"
               variant="ghost"
               className="w-full"
-              onClick={() => {
-                resetContent();
-                toast.success("Site content reset to defaults");
+              onClick={async () => {
+                try {
+                  await resetContent();
+                  toast.success("Site content reset to defaults");
+                } catch (error) {
+                  toast.error(
+                    error?.response?.data?.message ||
+                      "Unable to reset site content",
+                  );
+                }
               }}
             >
               Reset profile/skills/blogs to defaults

@@ -21,7 +21,7 @@ export default function AdminBlogsPage() {
     setForm((current) => ({ ...current, [name]: value }));
   };
 
-  const handleCreate = (event) => {
+  const handleCreate = async (event) => {
     event.preventDefault();
     if (!form.title.trim() || !form.excerpt.trim()) {
       toast.error("Title and excerpt are required");
@@ -39,15 +39,23 @@ export default function AdminBlogsPage() {
       ...posts,
     ];
 
-    setBlogs(next);
-    setForm(emptyPost);
-    setShowForm(false);
-    toast.success("Blog post created");
+    try {
+      await setBlogs(next);
+      setForm(emptyPost);
+      setShowForm(false);
+      toast.success("Blog post created");
+    } catch (error) {
+      toast.error(error?.response?.data?.message || "Unable to create post");
+    }
   };
 
-  const handleDelete = (id) => {
-    setBlogs(posts.filter((post) => post.id !== id));
-    toast.success("Blog post deleted");
+  const handleDelete = async (id) => {
+    try {
+      await setBlogs(posts.filter((post) => post.id !== id));
+      toast.success("Blog post deleted");
+    } catch (error) {
+      toast.error(error?.response?.data?.message || "Unable to delete post");
+    }
   };
 
   const inputClass =
