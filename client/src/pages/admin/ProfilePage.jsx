@@ -79,7 +79,7 @@ export default function ProfilePage() {
       const resumeUrl = result.downloadUrl || result.url;
       setForm((current) => ({ ...current, resumeUrl }));
       await updateContent({ resumeUrl });
-      toast.success("Resume uploaded — homepage download is ready");
+      toast.success("Resume uploaded — download is ready on all devices");
     } catch (error) {
       toast.error(error?.response?.data?.message || "Unable to upload resume");
     } finally {
@@ -141,7 +141,7 @@ export default function ProfilePage() {
             <img
               src={form.avatarUrl}
               alt={form.name}
-              className="h-32 w-full rounded-2xl object-cover"
+              className="mx-auto aspect-square w-full max-w-[10rem] rounded-2xl bg-page/60 object-contain p-2"
             />
           ) : (
             <div className="flex h-32 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500/20 to-emerald-500/10 text-3xl font-semibold text-indigo-500 dark:text-indigo-300">

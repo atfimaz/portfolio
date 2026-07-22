@@ -8,6 +8,7 @@ const authRoutes = require("./routes/auth.routes");
 const contactRoutes = require("./routes/contact.routes");
 const uploadRoutes = require("./routes/upload.routes");
 const siteContentRoutes = require("./routes/siteContent.routes");
+const resumeRoutes = require("./routes/resume.routes");
 const errorHandler = require("./middleware/errorHandler");
 
 const app = express();
@@ -37,6 +38,7 @@ app.use("/api/projects", projectRoutes);
 app.use("/api/contact", contactRoutes);
 app.use("/api/upload", uploadRoutes);
 app.use("/api/site-content", siteContentRoutes);
+app.use("/api/resume", resumeRoutes);
 
 app.get("/", (req, res) => {
   res.json({

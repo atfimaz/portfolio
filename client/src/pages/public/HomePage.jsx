@@ -98,7 +98,7 @@ export default function HomePage() {
                 <img
                   src={content.avatarUrl}
                   alt={content.name}
-                  className="h-56 w-full rounded-2xl object-cover"
+                  className="mx-auto aspect-square w-full max-w-[14rem] rounded-2xl bg-page/60 object-contain p-2"
                 />
               ) : (
                 <div className="flex h-56 items-center justify-center rounded-2xl bg-gradient-to-br from-slate-200 to-slate-100 text-5xl font-semibold text-indigo-500 dark:from-slate-800 dark:to-slate-700 dark:text-indigo-300">
