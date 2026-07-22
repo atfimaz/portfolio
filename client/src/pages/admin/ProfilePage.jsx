@@ -5,7 +5,7 @@ import Card from "../../components/ui/Card";
 import Button from "../../components/ui/Button";
 import { useSiteContent } from "../../context/SiteContentContext";
 import { uploadImage } from "../../services/uploadService";
-import { downloadResume } from "../../utils/resume";
+import ResumeDownloadButton from "../../components/common/ResumeDownloadButton";
 
 function buildForm(content) {
   return {
@@ -181,25 +181,22 @@ export default function ProfilePage() {
                 className="block w-full text-sm text-muted file:mr-3 file:rounded-full file:border-0 file:bg-indigo-600 file:px-4 file:py-2 file:text-sm file:text-white"
               />
             </label>
-            {form.resumeUrl ? (
-              <div className="rounded-2xl border border-line bg-page p-3 text-sm text-muted">
-                <div className="flex items-center gap-2 text-ink">
-                  <FileText size={16} /> Resume ready
-                </div>
-                <button
-                  type="button"
-                  className="mt-2 text-indigo-600 dark:text-indigo-300"
-                  onClick={() =>
-                    downloadResume(
-                      form.resumeUrl,
-                      `${form.name.replace(/\s+/g, "-").toLowerCase()}-resume.pdf`,
-                    )
-                  }
-                >
-                  Test download
-                </button>
+            <div className="rounded-2xl border border-line bg-page p-3 text-sm text-muted">
+              <div className="flex items-center gap-2 text-ink">
+                <FileText size={16} /> Public resume download
               </div>
-            ) : null}
+              <p className="mt-2">
+                Homepage download uses <code>RESUME_URL</code> from the server
+                environment.
+              </p>
+              <div className="mt-3">
+                <ResumeDownloadButton
+                  variant="ghost"
+                  className="w-full"
+                  label="Test download"
+                />
+              </div>
+            </div>
           </div>
         </Card>
 

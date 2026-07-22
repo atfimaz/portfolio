@@ -1,29 +1,17 @@
-import { ArrowRight, Download, Github, Linkedin, Sparkles } from "lucide-react";
+import { ArrowRight, Github, Linkedin, Sparkles } from "lucide-react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import { toast } from "react-hot-toast";
 import Card from "../../components/ui/Card";
 import Button from "../../components/ui/Button";
 import ProjectCard from "../../components/project/ProjectCard";
+import ResumeDownloadButton from "../../components/common/ResumeDownloadButton";
 import { useSiteContent } from "../../context/SiteContentContext";
 import { useProjects } from "../../hooks/useProjects";
-import { downloadResume } from "../../utils/resume";
 
 export default function HomePage() {
   const { content } = useSiteContent();
   const { data: projects = [], isLoading } = useProjects();
   const featured = projects.slice(0, 3);
-
-  const handleResumeDownload = async () => {
-    try {
-      await downloadResume(
-        content.resumeUrl,
-        `${content.name.replace(/\s+/g, "-").toLowerCase()}-resume.pdf`,
-      );
-    } catch {
-      toast.error("Unable to download resume");
-    }
-  };
 
   return (
     <div className="space-y-10">
@@ -46,19 +34,12 @@ export default function HomePage() {
                 View Projects <ArrowRight size={16} />
               </Link>
             </Button>
-            {content.resumeUrl ? (
-              <Button variant="secondary" type="button" onClick={handleResumeDownload}>
-                <span className="flex items-center gap-2">
-                  <Download size={16} /> Download Resume
-                </span>
-              </Button>
-            ) : (
-              <Button variant="secondary">
-                <Link to="/contact" className="flex items-center gap-2">
-                  Get in touch <ArrowRight size={16} />
-                </Link>
-              </Button>
-            )}
+            <ResumeDownloadButton />
+            <Button variant="ghost">
+              <Link to="/contact" className="flex items-center gap-2">
+                Get in touch <ArrowRight size={16} />
+              </Link>
+            </Button>
           </div>
           <div className="mt-8 flex gap-4 text-muted">
             {content.socials.github ? (

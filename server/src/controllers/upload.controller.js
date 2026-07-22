@@ -39,11 +39,10 @@ const savePdfLocally = (file, req) => {
 
   const base = getRequestBaseUrl(req);
   const url = `${base}/uploads/resumes/${RESUME_FILENAME}`;
-  const downloadUrl = `${base}/api/resume/download`;
 
   return {
     url,
-    downloadUrl,
+    downloadUrl: url,
     publicId: RESUME_FILENAME,
     resourceType: "pdf",
   };
