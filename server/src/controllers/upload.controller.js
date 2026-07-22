@@ -1,8 +1,13 @@
+const fs = require("fs");
+const path = require("path");
 const cloudinary = require("../config/cloudinary");
 const asyncHandler = require("../utils/asyncHandler");
 const ApiError = require("../utils/apiError");
 const ApiResponse = require("../utils/apiResponse");
-const { getRequestBaseUrl } = require("./resume.controller");
+const { getRequestBaseUrl } = require("../utils/request");
+
+const RESUME_DIR = path.join(__dirname, "..", "..", "uploads", "resumes");
+const RESUME_FILENAME = "resume.pdf";
 
 const uploadToCloudinary = (file, options) => {
   return new Promise((resolve, reject) => {
@@ -18,29 +23,43 @@ const uploadToCloudinary = (file, options) => {
   });
 };
 
+const clearResumeDir = () => {
+  fs.mkdirSync(RESUME_DIR, { recursive: true });
+
+  for (const file of fs.readdirSync(RESUME_DIR)) {
+    fs.unlinkSync(path.join(RESUME_DIR, file));
+  }
+};
+
+const savePdfLocally = (file, req) => {
+  clearResumeDir();
+
+  const filepath = path.join(RESUME_DIR, RESUME_FILENAME);
+  fs.writeFileSync(filepath, file.buffer);
+
+  const base = getRequestBaseUrl(req);
+  const url = `${base}/uploads/resumes/${RESUME_FILENAME}`;
+  const downloadUrl = `${base}/api/resume/download`;
+
+  return {
+    url,
+    downloadUrl,
+    publicId: RESUME_FILENAME,
+    resourceType: "pdf",
+  };
+};
+
 const uploadImage = asyncHandler(async (req, res) => {
   if (!req.file) {
     throw new ApiError(400, "File is required.");
   }
 
   if (req.file.mimetype === "application/pdf") {
-    const result = await uploadToCloudinary(req.file, {
-      folder: "portfolio-cms/resumes",
-      resource_type: "raw",
-      format: "pdf",
-    });
+    const pdf = savePdfLocally(req.file, req);
 
-    const base = getRequestBaseUrl(req);
-    const downloadUrl = `${base}/api/resume/download?publicId=${encodeURIComponent(result.public_id)}`;
-
-    return res.status(201).json(
-      new ApiResponse(201, "Resume uploaded successfully.", {
-        url: result.secure_url,
-        downloadUrl,
-        publicId: result.public_id,
-        resourceType: "raw",
-      }),
-    );
+    return res
+      .status(201)
+      .json(new ApiResponse(201, "Resume uploaded successfully.", pdf));
   }
 
   const result = await uploadToCloudinary(req.file, {
