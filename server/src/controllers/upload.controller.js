@@ -2,6 +2,7 @@ const cloudinary = require("../config/cloudinary");
 const asyncHandler = require("../utils/asyncHandler");
 const ApiError = require("../utils/apiError");
 const ApiResponse = require("../utils/apiResponse");
+const { getRequestBaseUrl } = require("./resume.controller");
 
 const uploadToCloudinary = (file, options) => {
   return new Promise((resolve, reject) => {
@@ -29,7 +30,7 @@ const uploadImage = asyncHandler(async (req, res) => {
       format: "pdf",
     });
 
-    const base = `${req.protocol}://${req.get("host")}`;
+    const base = getRequestBaseUrl(req);
     const downloadUrl = `${base}/api/resume/download?publicId=${encodeURIComponent(result.public_id)}`;
 
     return res.status(201).json(

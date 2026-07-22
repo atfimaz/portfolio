@@ -9,22 +9,39 @@ function resolveApiBaseUrl() {
   return `https://${trimmed}`;
 }
 
+function extractPublicId(url = "") {
+  if (!url) return null;
+
+  try {
+    const parsed = new URL(url);
+    const fromQuery = parsed.searchParams.get("publicId");
+    if (fromQuery) return decodeURIComponent(fromQuery);
+  } catch {
+    // Continue with other parsing strategies.
+  }
+
+  if (url.includes("cloudinary.com")) {
+    const match = url.match(/\/upload\/(?:v\d+\/)?(.+?)(?:\?|#|$)/);
+    if (match?.[1]) {
+      return decodeURIComponent(match[1]);
+    }
+  }
+
+  return decodeURIComponent(url);
+}
+
 export function getResumeDownloadUrl(url, filename = "resume.pdf") {
   if (!url) return "";
 
-  if (url.includes("/api/resume/download")) {
-    const parsed = new URL(url, window.location.origin);
-    if (!parsed.searchParams.get("filename")) {
-      parsed.searchParams.set("filename", filename);
-    }
-    return parsed.toString();
-  }
-
   const apiBase = resolveApiBaseUrl();
-  const params = new URLSearchParams({
-    url,
-    filename,
-  });
+  const params = new URLSearchParams({ filename });
+
+  const publicId = extractPublicId(url);
+  if (publicId) {
+    params.set("publicId", publicId);
+  } else {
+    params.set("url", url);
+  }
 
   return `${apiBase}/resume/download?${params.toString()}`;
 }
@@ -46,13 +63,6 @@ export async function downloadResume(url, filename = "resume.pdf") {
     link.remove();
     URL.revokeObjectURL(objectUrl);
   } catch {
-    const link = document.createElement("a");
-    link.href = downloadUrl;
-    link.download = filename.endsWith(".pdf") ? filename : `${filename}.pdf`;
-    link.target = "_blank";
-    link.rel = "noreferrer";
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
+    window.open(downloadUrl, "_blank", "noopener,noreferrer");
   }
 }
