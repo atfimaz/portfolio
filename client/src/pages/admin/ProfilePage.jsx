@@ -138,11 +138,13 @@ export default function ProfilePage() {
       >
         <Card>
           {form.avatarUrl ? (
-            <img
-              src={form.avatarUrl}
-              alt={form.name}
-              className="mx-auto aspect-square w-full max-w-[10rem] rounded-2xl bg-page/60 object-contain p-2"
-            />
+            <div className="overflow-hidden rounded-2xl border border-line/60 bg-slate-900/40">
+              <img
+                src={form.avatarUrl}
+                alt={form.name}
+                className="h-40 w-full object-cover object-[center_22%]"
+              />
+            </div>
           ) : (
             <div className="flex h-32 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500/20 to-emerald-500/10 text-3xl font-semibold text-indigo-500 dark:text-indigo-300">
               {form.name

@@ -95,11 +95,13 @@ export default function HomePage() {
             <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/20 to-emerald-500/10" />
             <div className="relative space-y-4">
               {content.avatarUrl ? (
-                <img
-                  src={content.avatarUrl}
-                  alt={content.name}
-                  className="mx-auto aspect-square w-full max-w-[14rem] rounded-2xl bg-page/60 object-contain p-2"
-                />
+                <div className="overflow-hidden rounded-2xl border border-line/60 bg-slate-900/40">
+                  <img
+                    src={content.avatarUrl}
+                    alt={content.name}
+                    className="h-52 w-full object-cover object-[center_22%] sm:h-56"
+                  />
+                </div>
               ) : (
                 <div className="flex h-56 items-center justify-center rounded-2xl bg-gradient-to-br from-slate-200 to-slate-100 text-5xl font-semibold text-indigo-500 dark:from-slate-800 dark:to-slate-700 dark:text-indigo-300">
                   {content.name
