@@ -24,6 +24,7 @@ const CreateProjectPage = lazy(
 const EditProjectPage = lazy(() => import("../pages/admin/EditProjectPage"));
 const AdminBlogsPage = lazy(() => import("../pages/admin/BlogsPage"));
 const AdminSkillsPage = lazy(() => import("../pages/admin/SkillsPage"));
+const AdminExperiencePage = lazy(() => import("../pages/admin/ExperiencePage"));
 const AdminSettingsPage = lazy(() => import("../pages/admin/SettingsPage"));
 const AdminProfilePage = lazy(() => import("../pages/admin/ProfilePage"));
 
@@ -134,6 +135,20 @@ export default function AppRoutes() {
                 }
               >
                 <AdminBlogsPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="journey"
+            element={
+              <Suspense
+                fallback={
+                  <div className="py-10 text-center text-slate-400">
+                    Loading...
+                  </div>
+                }
+              >
+                <AdminExperiencePage />
               </Suspense>
             }
           />

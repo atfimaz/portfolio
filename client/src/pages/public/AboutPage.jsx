@@ -18,7 +18,7 @@ export default function AboutPage() {
           <div className="mt-6 space-y-4">
             {content.experience.map((item) => (
               <div
-                key={`${item.title}-${item.subtitle}`}
+                key={item.id || `${item.title}-${item.subtitle}`}
                 className="border-l border-indigo-400/30 pl-4"
               >
                 <p className="text-sm text-indigo-600 dark:text-indigo-300">

@@ -145,6 +145,16 @@ export function SiteContentProvider({ children }) {
     [persistContent],
   );
 
+  const setExperience = useCallback(
+    async (experience) => {
+      const next = mergeContent({ ...contentRef.current, experience });
+      contentRef.current = next;
+      setContent(next);
+      return persistContent(next);
+    },
+    [persistContent],
+  );
+
   const resetContent = useCallback(async () => {
     setSaving(true);
     try {
@@ -166,6 +176,7 @@ export function SiteContentProvider({ children }) {
       updateContent,
       setBlogs,
       setSkills,
+      setExperience,
       resetContent,
     }),
     [
@@ -175,6 +186,7 @@ export function SiteContentProvider({ children }) {
       updateContent,
       setBlogs,
       setSkills,
+      setExperience,
       resetContent,
     ],
   );

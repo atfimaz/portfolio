@@ -24,7 +24,7 @@ export default function SettingsPage() {
             <li>Projects CRUD via Express + Prisma</li>
             <li>Image uploads via Cloudinary (`/api/upload`)</li>
             <li>Contact form submissions via `/api/contact`</li>
-            <li>Profile, skills, and blogs saved in the database</li>
+            <li>Profile, journey, skills, and blogs saved in the database</li>
           </ul>
         </Card>
         <Card>
@@ -33,8 +33,13 @@ export default function SettingsPage() {
             <Link to="/admin/profile">
               <Button className="w-full">Edit profile & socials</Button>
             </Link>
-            <Link to="/admin/skills">
+            <Link to="/admin/journey">
               <Button variant="secondary" className="w-full">
+                Edit journey
+              </Button>
+            </Link>
+            <Link to="/admin/skills">
+              <Button variant="ghost" className="w-full">
                 Edit skills
               </Button>
             </Link>
